@@ -9,27 +9,47 @@
   canvas { width:min(96vw, 960px); aspect-ratio:16/9; background:#8fd3ff; border:4px solid #fff; border-radius:8px; image-rendering:auto; }
   p { margin:8px; font-size:14px; opacity:.85; text-align:center; }
   /* タブレット用のボタン */
-  #pad { width:min(96vw, 960px); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; user-select:none; -webkit-user-select:none; }
-  #pad div { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-  #pad button { min-width:60px; height:56px; font-size:15px; font-weight:bold; border:2px solid #fff; border-radius:12px; background:#34479a; color:#fff; touch-action:none; -webkit-touch-callout:none; }
-  #pad button.on { background:#ffd84a; color:#222; }
-  #pad .big button { min-width:76px; height:72px; font-size:20px; }
+  body { touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  body { justify-content:flex-start; }
+  canvas { touch-action:none; width:min(100vw, 177.7vh); width:min(100vw, 177.7dvh); border:0; border-radius:0; }
+  p { padding:0 8px; }
+  #pad, #sub, #extra { width:96vw; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:6px; }
+  #extra[hidden] { display:none; }
+  #pad { justify-content:space-between; }
+  #pad div { display:flex; gap:8px; align-items:flex-end; }
+  button { min-width:60px; height:52px; font-size:15px; font-weight:bold; border:2px solid #fff; border-radius:12px; background:#34479a; color:#fff; touch-action:none; }
+  button.on { background:#ffd84a; color:#222; transform:scale(0.94); }
+  .big button { width:11vw; min-width:56px; height:88px; font-size:20px; }
+  .big button.wide { width:13vw; }
+  .big button.jump { width:15vw; height:104px; border-radius:50px; background:#c0305a; }
+  /* タッチできる端末では、ボタンをゲーム画面の上に半透明で重ねる */
+  @media (pointer:coarse) {
+    #pad, #sub, #extra { position:fixed; left:2vw; width:96vw; margin:0; pointer-events:none; z-index:2; }
+    #pad { bottom:8px; }
+    #sub { top:4px; justify-content:flex-end; }
+    #extra { top:56px; justify-content:flex-end; }
+    #pad button, #sub button, #extra button { pointer-events:auto; opacity:.55; }
+    button.on { opacity:.9 !important; }
+    #sub button, #extra button { height:40px; min-width:52px; font-size:13px; }
+    .big button { height:70px; }
+    .big button.jump { height:84px; }
+  }
 </style>
 </head>
 <body>
 <canvas id="c" width="800" height="450"></canvas>
 <div id="pad">
-  <div class="big"><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
-  <div class="big"><button data-key="KeyX">すう<br>攻撃</button><button data-key="Space">ジャンプ</button></div>
-  <div>
-    <button data-key="Enter">決定</button><button data-key="Escape">やめる</button>
-    <button data-key="KeyC">ボール</button><button data-key="KeyV">マスター</button><button data-key="KeyB">しまう</button><button data-key="KeyR">交代</button>
-    <button data-key="KeyG">石化</button><button data-key="KeyH">復活液</button>
-    <button data-key="KeyQ">こわす</button><button data-key="KeyE">置く</button><button data-key="KeyP">ツルハシ</button><button data-key="KeyT">TNT</button>
-    <button data-key="Digit1">1</button><button data-key="Digit2">2</button><button data-key="Digit3">3</button><button data-key="Digit4">4</button>
-  </div>
+  <div class="big"><button data-key="ArrowLeft" class="wide">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight" class="wide">▶</button></div>
+  <div class="big"><button data-key="KeyC">ボール</button><button data-key="KeyX">すう<br>攻撃</button><button data-key="Space" class="jump">ジャンプ</button></div>
 </div>
-<p>← → / A D：移動　Space / ↑ / Z：ジャンプ（空中でもう一度押すとふくらんで浮く）　X：すいこみ（口に入れたらもう一度Xで星を吐く）　↓ / S：飲み込んでコピー（コピー中に押すと捨てる）　コピー中のX：攻撃<br>敵の頭の色＝能力：赤＝ファイア（炎）／水色＝アイス（冷気）／灰＝ソード（斬撃）／黄＝ビーム（貫通弾）<br>マリオ要素：敵を上から踏める／?ブロックを下から叩く（キノコで巨大化）／コインを集める（20枚で1UP）／制限時間／ゴールのポール<br>マイクラ要素：マウス左長押し（またはQ）でブロックを壊す／右クリック（またはE）で設置（1〜4で選択）／P：ツルハシ作成（木3）／T：TNT作成（火薬2＋石2）／TNTは左クリックで点火／クリーパーは近づくと爆発／夜はゾンビが出る<br>ポケモン要素：Cでモンスターボール（無限）／Vでマスターボール（必ず捕まえる。コイン10枚ごとに+1）／Bで仲間をしまう・出す／Cでモンスターボールを投げてどの敵でもゲット（捕まえた敵はそのまま仲間になる）（コイン5枚ごとにボール+1）／Rで連れ歩きを交代／仲間が自動で戦ってレベルアップ<br>ボス：クッパ（ゴール前。倒さないとゴールできない）／エンダードラゴン（中盤から空に出現）／ミュウツー（序盤の先でテレポート＆念力弾）／ウィザー（終盤の空から頭蓋骨）／マザーシップ（宇宙に出現）／不審者（近づくと持ち物を盗んで逃げる。踏んで取り返そう）／怪獣ドロゴン（中盤の地上。岩投げと足ぶみ衝撃波）<br>科学クラフト：G＝石化フラッシュ（コイン10枚・近くの敵を5秒石化）／H＝復活液（コイン8枚・体力全回復）<br>東京メトロ：駅（渋谷・銀座・上野・浅草）でEnter→銀座線の路線図で行き先を選んで移動（運賃は1駅3コイン）<br>駅・トイレ・ロケット・ゴール・宇宙ステーション・ハテナ/レンガブロック・土管・マイクラブロックは、爆発（TNT・クリーパー）やコピー能力・星の攻撃で壊せる／モンスターボールで捕まえて仲間にもできる（壊れた駅・ロケットは使えない）<br>青鬼：ときどき現れて追いかけてくる（倒せない。つかまると体力が2減る）。タンスの前でEnter→隠れる、または時間切れまで逃げ切る<br>トイレ：ステージ各所の公衆トイレの前でEnter→用を足して体力全回復（1つにつき1回）<br>宇宙：銀座駅のすぐ先のロケットでEnter→宇宙へ（重力が弱い。隕石とUFOに注意）。奥の宇宙ステーションに着くかロケットで帰還</p>
+<div id="sub">
+  <button data-key="Enter">決定</button><button data-key="KeyG">石化</button><button data-key="KeyH">復活液</button><button data-key="KeyJ">硫酸びん</button>
+  <button id="more">その他</button><button id="full">全画面</button>
+</div>
+<div id="extra" hidden>
+  <button data-key="Escape">やめる</button><button data-key="KeyV">マスター</button><button data-key="KeyB">しまう</button><button data-key="KeyR">交代</button><button data-key="KeyQ">こわす</button><button data-key="KeyE">置く</button><button data-key="KeyP">ツルハシ</button><button data-key="KeyT">TNT</button><button data-key="Digit1">1</button><button data-key="Digit2">2</button><button data-key="Digit3">3</button><button data-key="Digit4">4</button>
+</div>
+<p>← → / A D：移動　Space / ↑ / Z：ジャンプ（空中でもう一度押すとふくらんで浮く）　X：すいこみ（口に入れたらもう一度Xで星を吐く）　↓ / S：飲み込んでコピー（コピー中に押すと捨てる）　コピー中のX：攻撃<br>敵の頭の色＝能力：赤＝ファイア（炎）／水色＝アイス（冷気）／灰＝ソード（斬撃）／黄＝ビーム（貫通弾）<br>マリオ要素：敵を上から踏める／?ブロックを下から叩く（キノコで巨大化）／コインを集める（20枚で1UP）／制限時間／ゴールのポール<br>マイクラ要素：マウス左長押し（またはQ）でブロックを壊す／右クリック（またはE）で設置（1〜4で選択）／P：ツルハシ作成（木3）／T：TNT作成（火薬2＋石2）／TNTは左クリックで点火／クリーパーは近づくと爆発／夜はゾンビが出る<br>ポケモン要素：Cでモンスターボール（無限）／Vでマスターボール（必ず捕まえる。コイン10枚ごとに+1）／Bで仲間をしまう・出す／Cでモンスターボールを投げてどの敵でもゲット（捕まえた敵はそのまま仲間になる）（コイン5枚ごとにボール+1）／Rで連れ歩きを交代／仲間が自動で戦ってレベルアップ<br>ボス：クッパ（ゴール前。倒さないとゴールできない）／エンダードラゴン（中盤から空に出現）／ミュウツー（序盤の先でテレポート＆念力弾）／ウィザー（終盤の空から頭蓋骨）／マザーシップ（宇宙に出現）／不審者（近づくと持ち物を盗んで逃げる。踏んで取り返そう）／怪獣ドロゴン（中盤の地上。岩投げと足ぶみ衝撃波）<br>科学クラフト：G＝石化フラッシュ（コイン10枚・近くの敵を5秒石化）／H＝復活液（コイン8枚・体力全回復）<br>硫酸：緑の池に足がつくとダメージ（敵も落ちる）／J＝硫酸びんを投げる（コイン3枚）<br>カオスモード（常にオン）：2秒ごとに4つの出来事が同時に起こる<br>東京メトロ：駅（渋谷・銀座・上野・浅草）でEnter→銀座線の路線図で行き先を選んで移動（運賃は1駅3コイン）<br>駅・トイレ・ロケット・ゴール・宇宙ステーション・ハテナ/レンガブロック・土管・マイクラブロックは、爆発（TNT・クリーパー）やコピー能力・星の攻撃で壊せる／モンスターボールで捕まえて仲間にもできる（壊れた駅・ロケットは使えない）<br>青鬼：ときどき現れて追いかけてくる（倒せない。つかまると体力が2減る）。タンスの前でEnter→隠れる、または時間切れまで逃げ切る<br>トイレ：ステージ各所の公衆トイレの前でEnter→用を足して体力全回復（1つにつき1回）<br>宇宙：銀座駅のすぐ先のロケットでEnter→宇宙へ（重力が弱い。隕石とUFOに注意）。奥の宇宙ステーションに着くかロケットで帰還</p>
 <script>
 "use strict";
 const cv = document.getElementById("c"), g = cv.getContext("2d");
@@ -44,17 +64,31 @@ addEventListener("keydown", e => {
   keys[e.code] = true;
 });
 addEventListener("keyup", e => { keys[e.code] = false; });
-// タブレットのボタン：押している間は、同じキーを押しているのと同じにする
-document.querySelectorAll("#pad button").forEach(btn => {
-  const code = btn.dataset.key;
-  btn.addEventListener("pointerdown", e => {
-    e.preventDefault();
+// タブレットのボタン：指ごとに「いま乗っているボタン」を覚える（すべらせて ◀▶ を切り替えられる）
+const fingers = new Map();
+const padButton = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest ? el.closest("button[data-key]") : null; };
+function setFinger(id, btn) {
+  const old = fingers.get(id);
+  if (old===btn) return;
+  fingers.set(id, btn);
+  if (old && ![...fingers.values()].includes(old)) { keys[old.dataset.key] = false; old.classList.remove("on"); }
+  if (btn) {
+    const code = btn.dataset.key;
     if (!keys[code]) pressed[code] = true;
     keys[code] = true; btn.classList.add("on");
-  });
-  const release = () => { keys[code] = false; btn.classList.remove("on"); };
-  ["pointerup","pointercancel","pointerleave"].forEach(n => btn.addEventListener(n, release));
-  btn.addEventListener("contextmenu", e => e.preventDefault());
+    if (navigator.vibrate) navigator.vibrate(10);
+  }
+}
+addEventListener("pointerdown", e => { const b = padButton(e); if (b) { e.preventDefault(); setFinger(e.pointerId, b); } });
+addEventListener("pointermove", e => { if (fingers.has(e.pointerId)) setFinger(e.pointerId, padButton(e)); });
+for (const n of ["pointerup","pointercancel"]) addEventListener(n, e => { setFinger(e.pointerId, null); fingers.delete(e.pointerId); });
+// 画面を切りかえたら、押しっぱなしを解除する
+addEventListener("blur", () => { for (const id of [...fingers.keys()]) setFinger(id, null); fingers.clear(); });
+addEventListener("contextmenu", e => { if (padButton(e)) e.preventDefault(); });
+document.querySelectorAll("#more").forEach(b => b.onclick = () => { const x = document.getElementById("extra"); x.hidden = !x.hidden; });
+document.querySelectorAll("#full").forEach(b => b.onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
 });
 const left = () => keys.ArrowLeft || keys.KeyA;
 const right = () => keys.ArrowRight || keys.KeyD;
@@ -133,10 +167,10 @@ function resetStage() {
   items = [];
   coinsList = coinSpawns.map(([x,y]) => ({x,y,got:false}));
   tleft = 300*60;
-  cam = 0;
+  cam = 0; acidBottles = []; chaosNow = []; chaosT = CHAOS_EVERY-60;
   if (stageNo>0) buildExtraStage();
 }
-function newGame() { stageNo = 0; lives = 3; score = 0; time = 0; coins = 0; resetInv(); resetStage(); mode = "play"; }
+function newGame() { quiz = null; stageNo = 0; lives = 3; score = 0; time = 0; coins = 0; resetInv(); resetStage(); mode = "play"; }
 
 // ---- 追加ステージ（2〜6面） ----
 // sky:空の色　ground/top:地面の色　gap:穴の幅　boss:出てくるボス
@@ -1246,6 +1280,82 @@ function scienceTick() {
     else { coins -= REVIVE_COST; hero.hp = 6; puff(hero.x+13,hero.y+13,"#7dff9a",16); toast("復活液を調合した！体力全回復"); }
   }
 }
+// ---- 硫酸（ゲームの中の危ない液体） ----
+const ACID_W = 60, ACID_COST = 3;   // 池の幅／硫酸びんに使うコイン
+let acidBottles = [];
+// 硫酸の池がある x 座標
+function acidPools() {
+  if (inSpace) return [];
+  if (stageNo===0) return [540,1530,2160,3180];
+  const gap = EXTRA_STAGES[stageNo-1].gap;
+  return [1,2,3,4,5].map(i => i*(500+gap)+220);
+}
+function acidTick() {
+  const k = hero;
+  // 池に足がつくとダメージ。敵も落ちると倒れる
+  const inPool = o => acidPools().some(x => o.x+o.w>x+6 && o.x<x+ACID_W-6 && o.y+o.h>=378);
+  if (k.ground && inPool(k)) { hurt(); puff(k.x+13,k.y+26,"#c8f040",8); }
+  for (const e of enemies) if (e.alive && !e.capturing && !e.giant && inPool(e)) { e.alive = false; puff(e.x+13,e.y+13,"#c8f040",10); }
+  // J：硫酸びんを投げる
+  if (pressed.KeyJ) {
+    if (coins<ACID_COST) toast("コインが足りない！（硫酸びんは"+ACID_COST+"枚）");
+    else { coins -= ACID_COST; acidBottles.push({x:k.x+13, y:k.y, vx:6*k.dir, vy:-6, life:90}); }
+  }
+  for (const a of acidBottles) {
+    a.vy += 0.4; a.x += a.vx; a.y += a.vy; a.life--;
+    const box = {x:a.x-6, y:a.y-6, w:12, h:12};
+    if (solidAt(a.x,a.y) || enemies.some(e => e.alive && hit(box,e)) || bosses.some(b => b.alive && b.active && hit(box,b))) {
+      a.life = 0; areaHit(a.x, a.y, 60, 6, "#c8f040");
+    }
+  }
+  acidBottles = acidBottles.filter(a => a.life>0);
+}
+function drawAcid() {
+  for (const x of acidPools()) {
+    g.fillStyle = "#9acd20"; g.fillRect(x,376,ACID_W,12);
+    for (let i=0;i<3;i++) circle(x+10+i*20, 376-Math.abs(Math.sin(time/12+i*2))*7, 3, "#dcff60");
+    g.fillStyle = "#fff"; g.font = "bold 10px sans-serif"; g.textAlign = "center"; g.fillText("硫酸",x+ACID_W/2,400); g.textAlign = "left";
+  }
+  for (const a of acidBottles) { circle(a.x,a.y,6,"#c8f040"); g.fillStyle = "#fff"; g.fillRect(a.x-2,a.y-10,4,5); }
+}
+// ---- カオスモード（常にオン） ----
+const CHAOS_EVERY = 60*1;   // 次の出来事までの時間
+const CHAOS_COUNT = 9;      // 同時に起こる出来事の数
+let chaosNow = [], chaosT = CHAOS_EVERY-60;
+const CHAOS_EVENTS = ["隕石の雨","コインの雨","モブの大群","月の重力","超スピード","大地震","硫酸びんの雨","雷あらし","ボール乱舞","爆発まつり","大ジャンプ","ボス乱入","星の嵐","隕石ジャンボ","巨大化主人公"];
+const chaosIs = name => chaosNow.includes(name);
+function chaosTick() {
+  if (++chaosT>=CHAOS_EVERY) {
+    chaosT = 0;
+    const rest = CHAOS_EVENTS.slice();   // 重ならないように選ぶ
+    chaosNow = [];
+    for (let i=0;i<CHAOS_COUNT;i++) chaosNow.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0]);
+    toast("崩壊："+chaosNow.join("・"));
+    if (chaosIs("モブの大群")) {
+      const kinds = ["kinoko","toge","capsule"];
+      enemies = enemies.filter(e => e.alive);
+      for (let i=0;i<20 && enemies.length<150;i++) enemies.push(mkEnemy(["walk", cam+40+i*38, 20+(i%4)*30, null, kinds[i%3]]));
+    }
+  }
+  const rx = () => cam+Math.random()*W;
+  // ボス乱入：オリジナルのボスが降ってくる（同時に3体まで）
+  if (chaosIs("ボス乱入") && chaosT===1 && bosses.filter(b => b.alive && b.chaos).length<3) {
+    const list = makeNewBosses(), b = list[Math.floor(Math.random()*list.length)];
+    b.x = Math.max(0, Math.min(WORLD-b.w, rx())); b.active = true; b.chaos = true;
+    bosses = bosses.filter(o => o.alive || !o.chaos); bosses.push(b);
+  }
+  if (chaosIs("星の嵐") && time%5===0) stars.push({x:rx(), y:0, w:18, h:18, vx:(Math.random()-.5)*8, vy:6, life:80, rot:0, pk:true, orb:"#ffd84a", dmg:3});
+  if (chaosIs("隕石ジャンボ") && time%40===0) ebullets.push({x:rx(), y:-60, w:22, h:22, vx:-3, vy:6, kind:"meteor", life:200});
+  if (chaosIs("巨大化主人公")) hero.big = true;
+  if (chaosIs("雷あらし") && time%10===0) { const x = rx(); bolts.push({x1:x, y1:0, x2:x, y2:380, life:12, w:7, col:"#ffe94a"}); areaHit(x, 360, 40, 3, "#ffe94a"); }
+  if (chaosIs("ボール乱舞") && time%8===0) pballs.push({x:rx(), y:0, w:12, h:12, vx:(Math.random()-.5)*8, vy:2, dir:1, bounce:0, life:120});
+  if (chaosIs("爆発まつり") && time%20===0) { areaHit(rx(), 120+Math.random()*250, 70, 4, "#ff8a2a"); shake = Math.max(shake,10); }
+  if (chaosIs("大ジャンプ") && hero.ground && time%40===0) hero.vy = -15;
+  if (chaosIs("隕石の雨") && time%12===0) ebullets.push({x:rx(), y:-30, w:22, h:22, vx:-1.5, vy:4, kind:"meteor", life:200});
+  if (chaosIs("コインの雨") && time%4===0 && coinsList.length<400) coinsList.push({x:rx(), y:150+Math.random()*210, got:false});
+  if (chaosIs("大地震")) shake = Math.max(shake,12);
+  if (chaosIs("硫酸びんの雨") && time%8===0) acidBottles.push({x:rx(), y:0, vx:(Math.random()-.5)*6, vy:1, life:120});
+}
 function updatePoke() {
   const k = hero;
   // モンスターボールは無限。Vでマスターボール（必ず捕まえる・数に限りあり）
@@ -1649,14 +1759,83 @@ function die() {
   lives--;
   if (lives<=0) mode = "over"; else { const h=0; resetStage(); }
 }
+// ---- ゴール前の因数分解クイズ ----
+let quiz = null;
+// (x+a)(x+b) を展開した式を問題にする
+function factorText(a,b) {
+  const f = n => "(x"+(n>0 ? "+" : "-")+Math.abs(n)+")";
+  return a===b ? f(a)+"²" : f(a)+f(b);
+}
+function expandText(a,b) {
+  const p = a+b, q = a*b;
+  let t = "x²";
+  if (p!==0) t += (p>0 ? " + " : " - ")+(Math.abs(p)===1 ? "" : Math.abs(p))+"x";
+  return t+(q>0 ? " + " : " - ")+Math.abs(q);
+}
+function makeQuiz() {
+  const num = () => (Math.floor(Math.random()*9)+1) * (Math.random()<0.5 ? -1 : 1);
+  const a = num(), b = num();
+  const answer = factorText(a,b), choices = [answer], seen = [expandText(a,b)];
+  // まちがいの選択肢（展開すると別の式になるものだけ）
+  for (const [c,d] of [[-a,-b],[a,-b],[-a,b],[a+1,b],[a,b+1],[a-1,b-1],[a+2,b],[a,b-2]]) {
+    if (choices.length>=4) break;
+    if (c===0 || d===0 || seen.includes(expandText(c,d))) continue;
+    seen.push(expandText(c,d)); choices.push(factorText(c,d));
+  }
+  choices.sort(() => Math.random()-0.5);
+  return {text:expandText(a,b), choices, answer:choices.indexOf(answer)};
+}
+function finishGoal() {
+  const k = hero;
+  score += Math.round((380-k.y)*5) + lives*500 + k.hp*100 + Math.ceil(tleft/60)*10 + dex.size*500;
+  if (stageNo<EXTRA_STAGES.length) nextStage(); else mode = "win";
+}
+function answerQuiz(i) {
+  if (!quiz || i<0 || i>=quiz.choices.length) return;
+  const ok = i===quiz.answer;
+  quiz = null;
+  if (ok) { finishGoal(); toast("正解！"); }
+  else { newGame(); toast("不正解…最初からやり直し！"); }
+}
+// クイズ中は、1〜4 のキーで答える（ほかの動きは止まる）
+function quizTick() {
+  if (!quiz) return false;
+  for (let i=0;i<4;i++) if (pressed["Digit"+(i+1)] || pressed["Numpad"+(i+1)]) { answerQuiz(i); break; }
+  return true;
+}
+const quizBox = i => ({x:130+(i%2)*280, y:200+Math.floor(i/2)*80, w:260, h:64});
+// 画面の選択肢をタップ・クリックして答える
+cv.addEventListener("pointerdown", e => {
+  if (!quiz) return;
+  const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)*W/r.width, y = (e.clientY-r.top)*H/r.height;
+  for (let i=0;i<4;i++) { const b = quizBox(i); if (x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h) { answerQuiz(i); break; } }
+});
+function drawQuiz() {
+  if (!quiz) return;
+  g.fillStyle = "#0b0f2af2"; g.fillRect(0,0,W,H);
+  g.textAlign = "center"; g.fillStyle = "#ffd84a"; g.font = "bold 22px sans-serif";
+  g.fillText("ゴールするには因数分解せよ！（まちがえると最初から）", W/2, 70);
+  g.fillStyle = "#fff"; g.font = "bold 38px sans-serif"; g.fillText(quiz.text, W/2, 140);
+  quiz.choices.forEach((c,i) => {
+    const b = quizBox(i);
+    g.fillStyle = "#34479a"; g.fillRect(b.x,b.y,b.w,b.h);
+    g.fillStyle = "#fff"; g.font = "bold 24px sans-serif"; g.fillText((i+1)+".  "+c, b.x+b.w/2, b.y+41);
+  });
+  g.font = "14px sans-serif"; g.fillText("1〜4 のキーか、タップで答える", W/2, 390);
+  g.textAlign = "left";
+}
 function update() {
+  if (quizTick()) return;
   time++;
   const k = hero;
   if (rocketTick() || metroTick() || toiletTick() || oniTick()) return;
   if (k.inv>0) k.inv--;
   scienceTick();
+  chaosTick();
+  acidTick();
+  if (hero!==k || mode!=="play") return;
   // 横移動
-  const sp = k.floating ? 3.2 : 4.5;   // 歩く速さ（大きいほど速い）
+  const sp = (k.floating ? 3.2 : 4.5) * (chaosIs("超スピード") ? 2 : 1);   // 歩く速さ（大きいほど速い）
   if (left()) { k.vx = -sp; k.dir = -1; } else if (right()) { k.vx = sp; k.dir = 1; } else k.vx *= 0.7;
   if (inhaleHeld() && !k.full && !k.ab) k.vx *= 0.3;
   // ジャンプ / ふくらみ
@@ -1665,7 +1844,7 @@ function update() {
     else { k.vy = -4.2; k.floating = true; puff(k.x+13,k.y+26,"#fff",3); }
   }
   // 主人公の重力（地球では強め。宇宙は弱いまま）
-  const grav = inSpace ? GRAV : 0.8;
+  const grav = inSpace ? GRAV : chaosIs("月の重力") ? 0.3 : 0.8;
   k.vy += k.floating ? Math.min(0.3,grav) : grav;
   k.vy = Math.min(k.vy, k.floating ? 2.5 : 13);
   moveBody(k);
@@ -1798,7 +1977,7 @@ function update() {
   }
   // ゴール
   if (!offEarth() && k.x+k.w > WORLD-110 && bosses[0].alive) { k.x = WORLD-110-k.w; if (time%60===0) toast("クッパを倒さないとゴールできない！"); }
-  else if (!inSpace && k.x+k.w > WORLD-110) { score += Math.round((380-k.y)*5) + lives*500 + k.hp*100 + Math.ceil(tleft/60)*10 + dex.size*500; if (stageNo<EXTRA_STAGES.length) nextStage(); else mode = "win"; return; }
+  else if (!inSpace && k.x+k.w > WORLD-110) { quiz = makeQuiz(); k.x = WORLD-112-k.w; k.vx = 0; return; }
   particles.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.life--; });
   particles = particles.filter(p => p.life>0);
   cam = Math.max(0, Math.min(WORLD-W, k.x-W/2+30));
@@ -2250,6 +2429,7 @@ function draw() {
   }
   drawPartner();
   drawOni();
+  drawAcid();
   if (!hiding) drawHero();
   drawAim();
   particles.forEach(p => { g.fillStyle=p.col; g.globalAlpha=p.life/30; g.fillRect(p.x,p.y,4,4); g.globalAlpha=1; });
@@ -2268,6 +2448,7 @@ function draw() {
   drawOniUi();
   drawMetro();
   drawSpaceUi();
+  drawQuiz();
   drawToiletUi();
 }
 function banner(t,sub) {
